@@ -5,16 +5,20 @@ Iki kol, ayni ayarlarla:
   aug    her ornek icin rastgele: temiz / WhatsApp benzeri / Telegram benzeri / rastgele sikistirma
 Epoch secimi ve esik yalnizca dogrulama bolumuyle yapilir; testset hic kullanilmaz.
 Cikti: models/xception_ft_{clean,aug}_best.pth, results/h3_dogrulama.csv
+
+python src/train.py 4yontem : dort FF++ yontemiyle egitim (dengeli ornekleme)
+  -> models/xception_ft4_{clean,aug}_best.pth, results/h3b_dogrulama.csv
 """
 import csv
 import random
+import sys
 import time
 
 import cv2
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score, roc_curve
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
 from awake import keep_awake
 from detector import load_model
@@ -28,10 +32,15 @@ KINDS = ("clean", "wa", "tg", "rnd")
 EVAL_KINDS = ("clean", "wa", "tg")
 
 
+FOUR = sys.argv[1:] == ["4yontem"]
+FAKES = ("fake", "Face2Face", "FaceSwap", "NeuralTextures") if FOUR else ("fake",)
+RUN, LOG = ("ft4", "h3b_dogrulama.csv") if FOUR else ("ft", "h3_dogrulama.csv")
+
+
 def frames(split):
     """-> [(kirpik yolunun tur eki oncesi kismi, etiket)]"""
     out = []
-    for label, name in ((0, "real"), (1, "fake")):
+    for label, name in ((0, "real"), *((1, f) for f in FAKES)):
         for p in sorted((ROOT / "data_crops" / split / name).glob("*/*_clean.png")):
             out.append((str(p)[: -len("clean.png")], label))
     return out
@@ -88,7 +97,7 @@ def main():
     def log(arm, epoch, aucs, thr, loss=""):
         mean = sum(aucs.values()) / len(aucs)
         rows.append([arm, epoch, loss, *(round(aucs[k], 5) for k in EVAL_KINDS), round(mean, 5), round(thr, 5)])
-        with open(ROOT / "results" / "h3_dogrulama.csv", "w", newline="", encoding="utf-8") as fh:
+        with open(ROOT / "results" / LOG, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(["kol", "epoch", "kayip", *(f"auc_{k}" for k in EVAL_KINDS), "auc_ort", "esik"])
             w.writerows(rows)
@@ -103,7 +112,11 @@ def main():
         model = load_model()
         opt = torch.optim.Adam(model.parameters(), LR, weight_decay=5e-4)
         scaler = torch.amp.GradScaler()
-        loader = DataLoader(Crops(train, kinds, train=True), batch_size=BATCH, shuffle=True,
+        # her turda yarisi gercek, yarisi sahte; dort yontemli egitimde yontemler sahte yari icinde esit
+        counts = np.bincount([label for _, label in train])
+        weights = [1.0 / counts[label] for _, label in train]
+        sampler = WeightedRandomSampler(weights, len(FAKES) * int(counts[0])) if FOUR else None
+        loader = DataLoader(Crops(train, kinds, train=True), batch_size=BATCH, sampler=sampler, shuffle=sampler is None,
                             num_workers=6, drop_last=True, persistent_workers=True)
         best = 0
         for epoch in range(1, EPOCHS + 1):
@@ -122,7 +135,7 @@ def main():
             print(f"  sure {time.time() - start:.0f} sn", flush=True)
             if score > best:
                 best = score
-                torch.save(model.state_dict(), ROOT / "models" / f"xception_ft_{arm}_best.pth")
+                torch.save(model.state_dict(), ROOT / "models" / f"xception_{RUN}_{arm}_best.pth")
 
 
 if __name__ == "__main__":

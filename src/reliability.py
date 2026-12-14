@@ -14,7 +14,7 @@ from sklearn.metrics import roc_curve
 from faces import ROOT
 
 # model adi -> sonuc dosyasi on eki
-MODELS = {"xception": "", "xception_ft_aug": "xception_ft_aug_", "effnb4": "effnb4_"}
+MODELS = {"xception": "", "xception_ft4_aug": "xception_ft4_aug_", "effnb4": "effnb4_"}
 RESULTS = ROOT / "results"
 THRESHOLDS = RESULTS / "h4_esikler.json"
 SETS = ("testset_original", "testset_whatsapp", "testset_telegram", "ffpp_df_c23_test", "celebdf_v2_test")
@@ -25,7 +25,7 @@ def effnb4_threshold():
     from detector import load_model, predict
 
     files, y = [], []
-    for label, name in ((0, "real"), (1, "fake")):
+    for label, name in ((0, "real"), *((1, f) for f in ("fake", "Face2Face", "FaceSwap", "NeuralTextures"))):
         for p in sorted((ROOT / "data_crops" / "val" / name).glob("*/*.png")):
             files.append(str(p))
             y.append(label)
@@ -35,12 +35,12 @@ def effnb4_threshold():
 
 def thresholds():
     if not THRESHOLDS.exists():
-        rows = list(csv.DictReader(open(RESULTS / "h3_dogrulama.csv", encoding="utf-8")))
+        rows = list(csv.DictReader(open(RESULTS / "h3b_dogrulama.csv", encoding="utf-8")))
 
         def best(arm):
             return float(max((r for r in rows if r["kol"] == arm), key=lambda r: float(r["auc_ort"]))["esik"])
 
-        values = {"xception": best("hazir"), "xception_ft_aug": best("aug"), "effnb4": round(effnb4_threshold(), 5)}
+        values = {"xception": best("hazir"), "xception_ft4_aug": best("aug"), "effnb4": round(effnb4_threshold(), 5)}
         THRESHOLDS.write_text(json.dumps(values, indent=1), encoding="utf-8")
     return json.loads(THRESHOLDS.read_text(encoding="utf-8"))
 
@@ -62,7 +62,7 @@ def main():
         keys = [key(r) for r in data["xception"]]
         y = np.array([int(r["label"]) for r in data["xception"]])
         votes = {m: np.array([probs[m][k] > thr[m] for k in keys]) for m in MODELS}
-        agree = (votes["xception"] == votes["xception_ft_aug"]) & (votes["xception"] == votes["effnb4"])
+        agree = (votes["xception"] == votes["xception_ft4_aug"]) & (votes["xception"] == votes["effnb4"])
         for method, pred, decided in [(m, votes[m], np.ones(len(y), bool)) for m in MODELS] + \
                 [("oy_birligi", votes["xception"], agree)]:
             real, fake = y == 0, y == 1

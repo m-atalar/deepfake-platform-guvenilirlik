@@ -16,7 +16,7 @@ from match_platform import read
 from reliability import MODELS, decide, thresholds
 
 MAX_SIDE = 1920  # egitim/test kareleri bundan buyuk degildi
-LABELS = {"xception": "Xception (hazir)", "xception_ft_aug": "Xception (ek egitimli)", "effnb4": "EfficientNet-B4"}
+LABELS = {"xception": "Xception (hazir)", "xception_ft4_aug": "Xception (ek egitimli)", "effnb4": "EfficientNet-B4"}
 VERDICTS = {
     "sahte": "SAHTE olma ihtimali yuksek (uc model de ayni fikirde).",
     "gercek": "Sahte izi BULUNAMADI. Bu, gorselin gercek oldugunu kanitlamaz.",
@@ -82,7 +82,7 @@ def main(paths):
         if r["platform"]:
             print(f"Not: dosya {r['platform']} sikistirmasi tasiyor.")
         print("Uyari: modeller FaceForensics++ ile egitildi. Baska yontemle uretilmis sahtelerin")
-        print("yarisi testte fark edilmedi. Tek basina kanit olarak kullanilmaz.")
+        print("yaklasik %40'i testte fark edilmedi. Tek basina kanit olarak kullanilmaz.")
 
 
 if __name__ == "__main__":

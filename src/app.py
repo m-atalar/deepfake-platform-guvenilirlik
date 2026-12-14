@@ -26,7 +26,7 @@ STYLE = {  # karar -> (renk, baslik, aciklama)
     "hata": ("#4a5263", "DEĞERLENDİRİLEMEDİ", ""),
     "bekle": ("#2b3342", "BİR GÖRSEL SEÇİN", "Yüzün net göründüğü bir fotoğraf kullanın."),
 }
-NAMES = {"xception": "Xception (hazır)", "xception_ft_aug": "Xception (ek eğitimli)", "effnb4": "EfficientNet-B4"}
+NAMES = {"xception": "Xception (hazır)", "xception_ft4_aug": "Xception (ek eğitimli)", "effnb4": "EfficientNet-B4"}
 BAR_W, BAR_H = 380, 14
 
 
@@ -121,9 +121,9 @@ class App(ctk.CTk):
         self.face = None
 
         ctk.CTkLabel(self, wraplength=980, justify="left", text_color=MUTED, font=("Segoe UI", 12),
-                     text="Sınırlılık: modeller FaceForensics++ ile eğitildi. Farklı yöntemle üretilmiş sahtelerin "
-                          "(Celeb-DF testi) yaklaşık yarısı fark edilmedi. Sonuç tek başına kanıt olarak "
-                          "kullanılamaz.").pack(anchor="w", padx=24, pady=(0, 14))
+                     text="Sınırlılık: modeller FaceForensics++ ile eğitildi. Farklı yöntemle üretilmiş sahtelerde (Celeb-DF "
+                          "testi) yalnızca beşte biri yakalandı, yaklaşık %40'ı fark edilmedi. Sonuç tek başına "
+                          "kanıt olarak kullanılamaz.").pack(anchor="w", padx=24, pady=(0, 14))
         self.verdict("bekle")
         threading.Thread(target=self.load, daemon=True).start()
         self.poll_load()

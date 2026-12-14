@@ -15,3 +15,5 @@
 !pilot/results.csv
 .venv/
 third_party/
+!results/grafikler/
+!results/grafikler/*.png

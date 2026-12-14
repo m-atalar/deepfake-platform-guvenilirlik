@@ -1,5 +1,5 @@
 {
- "xception": 0.85418,
- "xception_ft_aug": 0.61639,
- "effnb4": 0.88559
+ "xception": 0.79522,
+ "xception_ft4_aug": 0.71086,
+ "effnb4": 0.88495
 }

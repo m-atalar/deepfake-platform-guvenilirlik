@@ -1,7 +1,8 @@
 """FF++ resmi egitim ve dogrulama bolumlerindeki (splits/train.json, val.json) c23 videolarini indirir.
 
 Kullanim sartlari kullanici tarafindan 06.12.2026'da kabul edildi.
-Cikti: data_ffpp_train/{train,val}/{real,fake}/*.mp4  (gercek + Deepfakes)
+Cikti: data_ffpp_train/{train,val}/{real,fake,Face2Face,FaceSwap,NeuralTextures}/*.mp4
+(fake = Deepfakes)
 data_ffpp/ icinde zaten bulunan videolar indirilmez, kopyalanir.
 """
 import json
@@ -15,7 +16,9 @@ from awake import keep_awake
 from download_ffpp_test import BASE, ROOT, SETS
 
 SPLITS = "https://raw.githubusercontent.com/ondyari/FaceForensics/master/dataset/splits/"
-LIMIT = 4.5e9  # kullanicinin siniri 5 GB
+LIMIT = 4.8e9  # kullanicinin siniri 5 GB (calistirma basina)
+METHODS = ("Face2Face", "FaceSwap", "NeuralTextures")
+SOURCES = {**SETS, **{m: f"manipulated_sequences/{m}/c23/videos/" for m in METHODS}}
 downloaded = 0
 
 
@@ -31,7 +34,7 @@ def fetch(job):
     label, dst = job
     if dst.exists():
         return None
-    local = ROOT / "data_ffpp" / SETS[label] / dst.name
+    local = ROOT / "data_ffpp" / SOURCES[label] / dst.name
     if local.exists():
         shutil.copy(local, dst)
         return None
@@ -40,7 +43,7 @@ def fetch(job):
     tmp = dst.with_suffix(".part")
     for attempt in range(3):
         try:
-            urllib.request.urlretrieve(BASE + SETS[label] + dst.name, tmp)
+            urllib.request.urlretrieve(BASE + SOURCES[label] + dst.name, tmp)
             os.replace(tmp, dst)
             downloaded += dst.stat().st_size
             return None
@@ -58,8 +61,8 @@ def main():
         pairs = pairs_of(split)
         assert not used & {i for p in pairs for i in p}, f"{split} bolumu baska bolumle cakisiyor"
         used |= {i for p in pairs for i in p}
-        names = {"real": [i for p in pairs for i in p],
-                 "fake": [n for a, b in pairs for n in (f"{a}_{b}", f"{b}_{a}")]}
+        fakes = [n for a, b in pairs for n in (f"{a}_{b}", f"{b}_{a}")]
+        names = {"real": [i for p in pairs for i in p], "fake": fakes, **{m: fakes for m in METHODS}}
         for label, ids in names.items():
             out = ROOT / "data_ffpp_train" / split / label
             out.mkdir(parents=True, exist_ok=True)

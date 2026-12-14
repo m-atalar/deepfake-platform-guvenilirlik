@@ -1,7 +1,7 @@
 """H3: egitim/dogrulama videolarindan yuz kirpiklari (video basina 8 kare).
 
 Bozulma tam kareye uygulanir, yuz sonra kirpilir (test hattiyla ayni sira).
-Cikti: data_crops/{train,val}/{real,fake}/<video>/<kare>_<tur>.png
+Cikti: data_crops/{train,val}/{real,fake,Face2Face,FaceSwap,NeuralTextures}/<video>/<kare>_<tur>.png
 Turler: clean, wa, tg (egitimde ayrica rnd). Yarida kalirsa tekrar calistirilabilir.
 """
 import zlib
@@ -16,6 +16,7 @@ from faces import RES, ROOT, face_matrix, read_frames
 
 NUM = 8
 KINDS = {"train": ("clean", "wa", "tg", "rnd"), "val": ("clean", "wa", "tg")}
+LABELS = ("real", "fake", "Face2Face", "FaceSwap", "NeuralTextures")  # fake = Deepfakes
 
 
 def one_video(job):
@@ -44,7 +45,7 @@ def one_video(job):
 def main():
     keep_awake()
     jobs = [(split, v, ROOT / "data_crops" / split / label / v.stem)
-            for split in KINDS for label in ("real", "fake")
+            for split in KINDS for label in LABELS
             for v in sorted((ROOT / "data_ffpp_train" / split / label).glob("*.mp4"))]
     print("video:", len(jobs), flush=True)
     with Pool(8) as pool:
