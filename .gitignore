@@ -1,0 +1,17 @@
+# Yalnizca asagida izin verilenler depoya girer (veri setleri, gorseller, agirliklar, belgeler girmez).
+*
+!*/
+!.gitignore
+!README.md
+!requirements.txt
+!UYGULAMA.bat
+!KONTROL_ET.bat
+!src/*.py
+!results/*.csv
+!results/*.json
+!testset/manifest.csv
+!testset/zincir_idler.csv
+!pilot/platform_compare.py
+!pilot/results.csv
+.venv/
+third_party/
