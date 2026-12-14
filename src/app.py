@@ -20,8 +20,9 @@ MUTED = "#9aa4b2"
 CARD = "#1b212c"
 BG = "#11151c"
 STYLE = {  # karar -> (renk, baslik, aciklama)
-    "sahte": ("#b3362f", "SAHTE OLMA İHTİMALİ YÜKSEK", "Üç model de aynı fikirde."),
-    "gercek": ("#2f7d4f", "SAHTE İZİ BULUNAMADI", "Bu, görselin gerçek olduğunu kanıtlamaz."),
+    "sahte": ("#b3362f", "SAHTE OLMA İHTİMALİ YÜKSEK", "Yüz değiştirme izi: üç model de aynı fikirde."),
+    "gercek": ("#2f7d4f", "YÜZ DEĞİŞTİRME İZİ YOK", "Gerçek demek değildir; yapay zekâ düzenlemesi ayrı konu."),
+    "yz": ("#6b46a8", "YAPAY ZEKÂ KAYDI VAR", ""),
     "emin degilim": ("#b7791f", "EMİN DEĞİLİM", "Modeller anlaşamadı; bu sonuca güvenmeyin."),
     "hata": ("#4a5263", "DEĞERLENDİRİLEMEDİ", ""),
     "bekle": ("#2b3342", "BİR GÖRSEL SEÇİN", "Yüzün net göründüğü bir fotoğraf kullanın."),
@@ -85,9 +86,15 @@ class App(ctk.CTk):
         left = ctk.CTkFrame(body, fg_color=CARD, corner_radius=14, width=544)
         left.pack(side="left", fill="y")
         left.pack_propagate(False)
-        self.button = ctk.CTkButton(left, text="Modeller yükleniyor…", state="disabled", height=42,
+        buttons = ctk.CTkFrame(left, fg_color="transparent")
+        buttons.pack(side="bottom", fill="x", padx=16, pady=16)
+        self.button = ctk.CTkButton(buttons, text="Modeller yükleniyor…", state="disabled", height=42,
                                     font=("Segoe UI", 14, "bold"), command=self.choose)
-        self.button.pack(side="bottom", fill="x", padx=16, pady=16)
+        self.button.pack(side="left", fill="x", expand=True)
+        self.report_button = ctk.CTkButton(buttons, text="Adli Rapor (PDF)", state="disabled", height=42, width=170,
+                                           font=("Segoe UI", 14, "bold"), fg_color="#3d4759",
+                                           hover_color="#4a5670", command=self.save_report)
+        self.report_button.pack(side="left", padx=(10, 0))
         self.info = ctk.CTkLabel(left, text="", text_color=MUTED, font=("Segoe UI", 12), wraplength=500)
         self.info.pack(side="bottom", padx=16)
         self.preview_holder = ctk.CTkFrame(left, fg_color="transparent")
@@ -114,15 +121,16 @@ class App(ctk.CTk):
             self.rows[key].pack(fill="x", padx=18, pady=6)
         ctk.CTkLabel(card, text="Beyaz çizgi: modelin karar eşiği", text_color=MUTED,
                      font=("Segoe UI", 11)).pack(anchor="w", padx=18)
-        ctk.CTkLabel(card, text="Modelin baktığı yüz", text_color=MUTED,
-                     font=("Segoe UI", 12)).pack(anchor="w", padx=18, pady=(10, 4))
+        self.face_title = ctk.CTkLabel(card, text="Modelin baktığı yüz", text_color=MUTED, font=("Segoe UI", 12))
+        self.face_title.pack(anchor="w", padx=18, pady=(10, 4))
         self.face_holder = ctk.CTkFrame(card, fg_color="transparent", height=130)
         self.face_holder.pack(anchor="w", padx=18)
-        self.face = None
+        self.face = self.heat = None
+        self.current = None  # (dosya yolu, sonuc): rapor icin
 
         ctk.CTkLabel(self, wraplength=980, justify="left", text_color=MUTED, font=("Segoe UI", 12),
-                     text="Sınırlılık: modeller FaceForensics++ ile eğitildi. Farklı yöntemle üretilmiş sahtelerde (Celeb-DF "
-                          "testi) yalnızca beşte biri yakalandı, yaklaşık %40'ı fark edilmedi. Sonuç tek başına "
+                     text="Sınırlılık: modeller yalnız yüz değiştirme/oynatma için eğitildi; yapay zekâyla üretilmiş görselleri yakalamaz. Celeb-DF "
+                          "testinde sahtelerin yaklaşık %40'ı fark edilmedi. Sonuç tek başına "
                           "kanıt olarak kullanılamaz.").pack(anchor="w", padx=24, pady=(0, 14))
         self.verdict("bekle")
         threading.Thread(target=self.load, daemon=True).start()
@@ -163,6 +171,8 @@ class App(ctk.CTk):
 
     def run(self, path):
         self.button.configure(text="İnceleniyor…", state="disabled")
+        self.report_button.configure(state="disabled")
+        self.current = None
         self.result = None
 
         def work():
@@ -172,27 +182,46 @@ class App(ctk.CTk):
                 self.result = {"hata": str(e)}
 
         threading.Thread(target=work, daemon=True).start()
-        self.poll_result(Path(path).name)
+        self.poll_result(path)
 
-    def poll_result(self, name):
+    def poll_result(self, path):
         if self.result is None:
-            self.after(100, lambda: self.poll_result(name))
+            self.after(100, lambda: self.poll_result(path))
             return
-        self.show(name, self.result)
+        self.show(Path(path).name, self.result)
         self.button.configure(text="Başka Görsel Seç", state="normal")
+        if "hata" not in self.result:
+            self.current = (path, self.result)
+            self.report_button.configure(state="normal")
+
+    def save_report(self):
+        path, result = self.current
+        out = filedialog.asksaveasfilename(title="Adli raporu kaydet", defaultextension=".pdf",
+                                           initialfile=f"{Path(path).stem}_rapor.pdf", filetypes=[("PDF", "*.pdf")])
+        if not out:
+            return
+        try:
+            from rapor import build
+
+            build(path, result, self.thr, out)
+            os.startfile(out)
+        except Exception as e:  # ornegin dosya baska programda acik
+            self.info.configure(text=f"Rapor kaydedilemedi: {str(e)[:200]}")
 
     def show(self, name, r):
         # CTkImage degistirirken eski etiketi yok etmek Tk hatalarini onluyor
-        for widget in (self.preview, self.face):
+        for widget in (self.preview, self.face, self.heat):
             if widget is not None:
                 widget.destroy()
-        self.preview = self.face = None
+        self.preview = self.face = self.heat = None
+        self.face_title.configure(text="Modelin baktığı yüz")
         if "gorsel" in r:
             self.preview = ctk.CTkLabel(self.preview_holder, text="", image=picture(r["gorsel"], (500, 440)))
             self.preview.pack(expand=True)
         for row in self.rows.values():
             row.set()
         note = name
+        source = r.get("kaynak")
         if "hata" in r:
             messages = {"okunamadi": "Dosya okunamadı (jpg, png ya da webp olmalı).",
                         "yuz_yok": "Görselde yüz bulunamadı."}
@@ -204,9 +233,18 @@ class App(ctk.CTk):
             for key, row in self.rows.items():
                 row.set(r["skorlar"][key], self.thr[key])
             self.face = ctk.CTkLabel(self.face_holder, text="", image=picture(r["yuz"], (120, 120)))
-            self.face.pack()
+            self.face.pack(side="left")
+            if r["harita"] is not None:
+                from heatmap import overlay
+
+                self.face_title.configure(text="Modelin baktığı yüz  •  “sahte” dedirten bölge (kaba ipucu, kanıt değil)")
+                self.heat = ctk.CTkLabel(self.face_holder, text="",
+                                         image=picture(overlay(r["yuz"], r["harita"]), (120, 120)))
+                self.heat.pack(side="left", padx=(12, 0))
             if r["platform"]:
                 note += f"  •  Dosya {r['platform']} sıkıştırması taşıyor"
+        if source and source["yz"]:  # dosyanin beyani model oylarindan once gelir
+            self.verdict("yz", f"Dosyanın kendi beyanı: {source['yz']}.")
         self.info.configure(text=note)
 
 

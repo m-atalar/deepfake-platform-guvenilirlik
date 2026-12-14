@@ -42,6 +42,38 @@ diğer yöntemlerde hazır modelden kötüydü. Eğitim dört FF++ yöntemiyle t
 ![Yöntemler](results/grafikler/3_yontemler.png)
 ![Paylaşım sayısı](results/grafikler/4_paylasim_sayisi.png)
 
+## Büyük ölçekli benzetim testi
+FF++ test bölümünün 5.599 karesi, WhatsApp/Telegram ayarlarını **taklit eden** sıkıştırmadan geçirildi (AUC).
+
+| Model | Temiz | WhatsApp benzeri | Telegram benzeri |
+|---|---|---|---|
+| Xception (hazır) | 0,973 | 0,969 | 0,967 |
+| EfficientNet-B4 (hazır) | 0,969 | 0,965 | 0,964 |
+| Xception, sıkıştırmalı ek eğitim | 0,980 | 0,978 | 0,976 |
+
+Düşüş küçük (0,002–0,006) ama güven aralıkları sıfırı kapsamıyor.
+
+## Bölge haritası ve adli rapor
+Uygulama, "sahte" diyen modellerin yüzün neresine baktığını (sınıf etkinleşme haritası) gösterir ve dosyanın
+SHA-256 özetini, izlerini, skorları ve sınırlılıkları içeren bir PDF rapor üretir.
+
+Haritanın ne kadar güvenilir olduğu ayrıca ölçüldü:
+- FF++ maskeleri yüzün neredeyse tamamını kapladığı için "harita maskenin içinde mi" ölçüsü ayırt edici değil:
+  yüzün ortasına konan sabit bir leke de aynı başarıyı alıyor.
+- **Yarım yüz testi:** gerçek karenin yalnız bir yarısına (sol/sağ/üst/alt, rastgele) sahte pikseller yapıştırıldı.
+  Harita değiştirilen yarıyı karelerin %54–79'unda gösterdi (şans %50). Yani harita kaba bir ipucu, konum kanıtı değil.
+- Sıkıştırma haritayı neredeyse değiştirmiyor (gerçek platform çıktılarında ortanca korelasyon ≥ 0,99).
+
+## Yapay zekâ ile düzenlenmiş görseller
+
+Modeller yüz değiştirme/oynatma sahtelerini arar; üretken yapay zekâ ile düzenlenen görseller kapsam dışıdır.
+Tek bir denemede (Gemini ile düzenlenmiş bir yüz fotoğrafı) üç model de "iz yok" dedi ve skorlar aynı
+fotoğrafın özgün halinden düşük çıktı. Bu bir ölçüm değil, gözlemdir.
+
+İndirilen dosyada ise Google imzalı bir C2PA içerik kimliği vardı. `src/provenance.py` bu beyanı (ve IPTC
+dijital kaynak türünü) okur, arayüz ve rapor bunu model oylarının önünde gösterir. İmza doğrulanmaz. Aynı
+görsel WhatsApp'tan geçince kayıt silindi: platform işlemi, görselin kaynağına dair en açık izi de yok ediyor.
+
 ## Sınırlılıklar
 - Celeb-DF'te (eğitimde görülmeyen yöntem) oy birliği kuralı sahtelerin yalnızca %21'ini yakalıyor,
   %41'i "gerçek" tarafında kalıyor, gerisi "emin değilim".
