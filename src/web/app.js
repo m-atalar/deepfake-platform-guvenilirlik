@@ -207,7 +207,7 @@ addEventListener("drop", e => { e.preventDefault(); derin = 0; $("#surukle").hid
     $("#ekle").textContent = "Kullanılamıyor"; return goster("hata");
   }
   ref = await al("api/referans");
-  $("#uyg-auc").textContent = Object.entries(ref.auc).map(([m, a]) => `${MODEL[m]} ${sayi(a.original, 3)} / ${sayi(a.whatsapp, 3)} / ${sayi(a.telegram, 3)}`).join("; ") + " (orijinal / WhatsApp / Telegram, AUC).";
+  $("#uyg-auc").innerHTML = Object.entries(ref.auc).map(([m, a]) => `${MODEL[m]} <b>${sayi(a.original, 3)} / ${sayi(a.whatsapp, 3)} / ${sayi(a.telegram, 3)}</b>`).join("; ") + " (orijinal / WhatsApp / Telegram, AUC).";
   $("#ekle").disabled = false; $("#ekle").textContent = "Görsel seç"; $("#ornekler").hidden = !d.ornek.length;
   $("#ornekler").onclick = () => kuyruk(d.ornek.map(ad => ({ad, calistir: () => al("api/ornek/" + encodeURIComponent(ad))})));
   if (d.ilk.length) kuyruk(d.ilk.map((ad, i) => ({ad, calistir: () => al("api/ilk/" + i)})));

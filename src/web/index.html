@@ -33,11 +33,11 @@
     <h2>Yöntem</h2>
     <ul>
       <li>150 gerçek ve 150 sahte tam kare (200 FaceForensics++, 100 Celeb-DF v2) masaüstü WhatsApp ve Telegram uygulamalarından gerçekten gönderilip indirildi. 100 görsel ikinci kez paylaşıldı.</li>
-      <li>Xception ve EfficientNet-B4 (DeepfakeBench) önce yayımlanmış skorlarla doğrulandı. Xception ayrıca dört sahte üretim yöntemi ve WhatsApp/Telegram benzeri sıkıştırmayla yeniden eğitildi.</li>
-      <li>Karar için üç modelin de aynı fikirde olması gerekir. Ayrışırlarsa sonuç "belirsiz"dir. Eşikler yalnız doğrulama verisinden seçildi.</li>
+      <li>İki hazır model kullanıldı: Xception ve EfficientNet-B4 (ağırlıklar DeepfakeBench'ten). Önce yayımlanan başarı değerlerine yakın sonuç verdikleri kontrol edildi. Sonra Xception'ın bir kopyası, dört sahte üretim yöntemi (Deepfakes, Face2Face, FaceSwap, NeuralTextures) ve WhatsApp/Telegram benzeri sıkıştırmayla eğitilmeye devam edildi.</li>
+      <li>Karar için üç modelin de aynı fikirde olması gerekir. Ayrışırlarsa sonuç "belirsiz"dir. Eşik, bir modelin skorunun "iz var" sayıldığı sınırdır. Ayrı doğrulama videolarında, yakalanan sahte oranı ile yanlış alarm oranı arasındaki farkı en büyük yapan değer eşik olarak seçildi.</li>
     </ul>
     <h2>Paylaşım tespiti ne kadar bozuyor?</h2>
-    <p>Az. Hazır Xception'ın başarısı (AUC) 0,928'den WhatsApp'ta 0,921'e, Telegram'da 0,910'a iniyor. Sıkıştırmayla yeniden eğitilen model üç durumda da en iyisi.</p>
+    <p>Az. Hazır Xception'ın başarısı (AUC) 0,928'den WhatsApp'ta 0,921'e, Telegram'da 0,910'a iniyor. Sıkıştırmayla yeniden eğitilen model üç durumda da en iyisi; bu ek eğitimde <b>28.756 yüz karesi</b> kullanıldı.</p>
     <img class="grafik" src="grafik/1_auc.png" alt="Üç modelin orijinal, WhatsApp ve Telegram görsellerindeki AUC değerleri ve güven aralıkları">
     <h2>Aynı görsel tekrar paylaşılırsa?</h2>
     <p>Kaybın neredeyse tamamı ilk paylaşımda oluyor. Telegram'dan gelen 100 görselin 100'ü WhatsApp'tan bayt bayt aynı çıktı. WhatsApp'tan gelip Telegram'a giden 87 görselde pikseller hiç değişmedi, ama dosya biçimi değiştiği için iki platformun izi birlikte okunabiliyor.</p>
@@ -47,11 +47,11 @@
     <img class="grafik" src="grafik/3_yontemler.png" alt="Sahte üretim yöntemlerine göre sonuçlar">
     <h2>Sınırlılıklar</h2>
     <ul>
-      <li>Eğitimde hiç görülmeyen yöntemde (Celeb-DF) program zayıf: WhatsApp'tan geçmiş 50 sahtenin 14'ünde iz buldu, 17'sinde kararsız kaldı, 19'unu kaçırdı. Bu yüzden "iz bulunamadı" sonucu "gerçek" demek değildir.</li>
+      <li>Eğitimde hiç kullanılmayan bir veri setinde (Celeb-DF, farklı üretim yöntemi) program zayıf: WhatsApp'tan geçmiş 50 sahtenin 14'ünde iz buldu, 17'sinde kararsız kaldı, 19'unu kaçırdı. Ek eğitim yalnız FaceForensics++ ile ve kısa tutuldu (video başına 8 kare, 5 tur); Celeb-DF, "tanımadığı bir sahte gelirse ne olur?" sorusunu sınamak için bilerek eğitime katılmadı. Bu yüzden "iz bulunamadı" sonucu "gerçek" demek değildir.</li>
       <li>Yapay zekâyla baştan üretilen görseller kapsam dışıdır. Yalnız dosyadaki yapay zekâ kaydı okunur; bu kaydı WhatsApp siler.</li>
       <li>İki platform, masaüstü uygulamaları ve tek hesapla ölçüldü. Telefon uygulamaları farklı iz bırakabilir.</li>
       <li>Dört yöntemle yeniden eğitim kararı, test sonuçları görüldükten sonra verildi.</li>
-      <li>Deneylerde yüz hizalama dlib ile, bu programda OpenCV ile yapılır. Programın kendi başarısı ayrıca ölçüldü: <span id="uyg-auc"></span></li>
+      <li>Yüzü bulup hizalamak için deneylerde <b>dlib</b>, bu programda <b>OpenCV</b> kullanılır (Windows güvenlik denetimi dlib'i engelleyebildiği için). Programın kendi başarısı ayrıca ölçüldü: <span id="uyg-auc"></span></li>
     </ul>
   </article>
 </main>
