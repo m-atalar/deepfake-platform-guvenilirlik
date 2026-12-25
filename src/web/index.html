@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Deepfake İnceleme</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside class="ray">
+  <div class="marka"><img src="simge.svg" alt="" width="30" height="30"><div>Deepfake İnceleme<small>YZM365 Adli Bilişim</small></div></div>
+  <button id="ekle" class="ana" disabled>Modeller yükleniyor…</button>
+  <input id="dosya" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden>
+  <div class="ray-baslik" id="liste-baslik" hidden>İncelenen görseller</div>
+  <ol id="liste"></ol>
+  <nav><button id="git-bulgular">Araştırma ve yöntem</button></nav>
+</aside>
+<main>
+  <section id="bos" class="bos">
+    <h1>Bu fotoğraf paylaşılmadan önce değiştirilmiş mi?</h1>
+    <p>WhatsApp ve Telegram'dan geçmiş görsellerde yüz değiştirme izini arar, dosyanın hangi platformdan geçtiğini inceler ve kararın ne kadar güvenilir olduğunu test sonuçlarıyla gösterir.</p>
+    <div id="birak" class="birak"><strong>Görselleri buraya bırakın</strong><span>ya da soldaki düğmeyle seçin. JPG, PNG, WEBP; birden fazla olabilir.</span></div>
+    <button id="ornekler" class="ikinci" hidden>Örnek görselleri aç</button>
+    <p class="not">Görseller bu bilgisayardan çıkmaz. İnternet gerekmez.</p>
+  </section>
+  <section id="hata" class="bos" hidden><h1>Modeller yüklenemedi</h1><p id="hata-metin"></p></section>
+  <article id="rapor" hidden></article>
+  <article id="bulgular" class="belge" hidden>
+    <header><h1>Araştırma ve yöntem</h1><p class="giris">Sosyal medya platformlarında yeniden sıkıştırılan görüntülerde deepfake tespitinin dayanıklılığı ve güvenilirlik analizi.</p></header>
+    <h2>Soru</h2>
+    <p>Hazır deepfake dedektörleri, görsel WhatsApp ya da Telegram'da paylaşıldıktan sonra da çalışıyor mu? Kararlarına ne kadar güvenilebilir? Sıkıştırılmış örneklerle ek eğitim işe yarıyor mu?</p>
+    <h2>Yöntem</h2>
+    <ul>
+      <li>150 gerçek ve 150 sahte tam kare (200 FaceForensics++, 100 Celeb-DF v2) masaüstü WhatsApp ve Telegram uygulamalarından gerçekten gönderilip indirildi. 100 görsel ikinci kez paylaşıldı.</li>
+      <li>Xception ve EfficientNet-B4 (DeepfakeBench) önce yayımlanmış skorlarla doğrulandı. Xception ayrıca dört sahte üretim yöntemi ve WhatsApp/Telegram benzeri sıkıştırmayla yeniden eğitildi.</li>
+      <li>Karar için üç modelin de aynı fikirde olması gerekir. Ayrışırlarsa sonuç "belirsiz"dir. Eşikler yalnız doğrulama verisinden seçildi.</li>
+    </ul>
+    <h2>Paylaşım tespiti ne kadar bozuyor?</h2>
+    <p>Az. Hazır Xception'ın başarısı (AUC) 0,928'den WhatsApp'ta 0,921'e, Telegram'da 0,910'a iniyor. Sıkıştırmayla yeniden eğitilen model üç durumda da en iyisi.</p>
+    <img class="grafik" src="grafik/1_auc.png" alt="Üç modelin orijinal, WhatsApp ve Telegram görsellerindeki AUC değerleri ve güven aralıkları">
+    <h2>Aynı görsel tekrar paylaşılırsa?</h2>
+    <p>Kaybın neredeyse tamamı ilk paylaşımda oluyor. Telegram'dan gelen 100 görselin 100'ü WhatsApp'tan bayt bayt aynı çıktı. WhatsApp'tan gelip Telegram'a giden 87 görselde pikseller hiç değişmedi, ama dosya biçimi değiştiği için iki platformun izi birlikte okunabiliyor.</p>
+    <img class="grafik" src="grafik/4_paylasim_sayisi.png" alt="Paylaşım sayısına göre AUC">
+    <h2>Hangi sahte yöntemlerinde çalışıyor?</h2>
+    <p>Eğitimde yalnız bir yöntem kullanıldığında model diğer yöntemlerde kötüleşti. Dört yöntemle yeniden eğitim bunu düzeltti.</p>
+    <img class="grafik" src="grafik/3_yontemler.png" alt="Sahte üretim yöntemlerine göre sonuçlar">
+    <h2>Sınırlılıklar</h2>
+    <ul>
+      <li>Eğitimde hiç görülmeyen yöntemde (Celeb-DF) program zayıf: WhatsApp'tan geçmiş 50 sahtenin 14'ünde iz buldu, 17'sinde kararsız kaldı, 19'unu kaçırdı. Bu yüzden "iz bulunamadı" sonucu "gerçek" demek değildir.</li>
+      <li>Yapay zekâyla baştan üretilen görseller kapsam dışıdır. Yalnız dosyadaki yapay zekâ kaydı okunur; bu kaydı WhatsApp siler.</li>
+      <li>İki platform, masaüstü uygulamaları ve tek hesapla ölçüldü. Telefon uygulamaları farklı iz bırakabilir.</li>
+      <li>Dört yöntemle yeniden eğitim kararı, test sonuçları görüldükten sonra verildi.</li>
+      <li>Deneylerde yüz hizalama dlib ile, bu programda OpenCV ile yapılır. Programın kendi başarısı ayrıca ölçüldü: <span id="uyg-auc"></span></li>
+    </ul>
+  </article>
+</main>
+<div id="surukle" hidden>Bırakınca inceleme başlar</div>
+<script src="app.js"></script>
+</body>
+</html>

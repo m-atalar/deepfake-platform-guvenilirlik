@@ -9,12 +9,9 @@ import csv
 import json
 
 import numpy as np
-from sklearn.metrics import roc_curve
 
-from faces import ROOT
+from models_info import MODELS, ROOT, decide  # noqa: F401  (decide baska betiklerce buradan aliniyor)
 
-# model adi -> sonuc dosyasi on eki
-MODELS = {"xception": "", "xception_ft4_aug": "xception_ft4_aug_", "effnb4": "effnb4_"}
 RESULTS = ROOT / "results"
 THRESHOLDS = RESULTS / "h4_esikler.json"
 SETS = ("testset_original", "testset_whatsapp", "testset_telegram", "ffpp_df_c23_test", "celebdf_v2_test")
@@ -22,6 +19,8 @@ SETS = ("testset_original", "testset_whatsapp", "testset_telegram", "ffpp_df_c23
 
 def effnb4_threshold():
     """train.py ile ayni yontem: dogrulama (clean, wa, tg) uzerinde dengeli dogrulugu en yuksek esik."""
+    from sklearn.metrics import roc_curve  # yalniz burada: uygulama sklearn yuklemeden acilsin
+
     from detector import load_model, predict
 
     files, y = [], []
@@ -43,11 +42,6 @@ def thresholds():
         values = {"xception": best("hazir"), "xception_ft4_aug": best("aug"), "effnb4": round(effnb4_threshold(), 5)}
         THRESHOLDS.write_text(json.dumps(values, indent=1), encoding="utf-8")
     return json.loads(THRESHOLDS.read_text(encoding="utf-8"))
-
-
-def decide(probs, thr):
-    votes = {probs[m] > thr[m] for m in MODELS}
-    return "emin degilim" if len(votes) > 1 else ("sahte" if votes.pop() else "gercek")
 
 
 def main():

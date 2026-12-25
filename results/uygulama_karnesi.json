@@ -1,0 +1,559 @@
+{
+ "karne": {
+  "original": {
+   "gercek": {
+    "sahte": 3,
+    "emin degilim": 29,
+    "gercek": 118
+   },
+   "sahte": {
+    "sahte": 103,
+    "emin degilim": 24,
+    "gercek": 23
+   }
+  },
+  "whatsapp": {
+   "gercek": {
+    "sahte": 3,
+    "emin degilim": 32,
+    "gercek": 115
+   },
+   "sahte": {
+    "sahte": 101,
+    "emin degilim": 27,
+    "gercek": 22
+   }
+  },
+  "telegram": {
+   "gercek": {
+    "sahte": 5,
+    "emin degilim": 31,
+    "gercek": 114
+   },
+   "sahte": {
+    "sahte": 95,
+    "emin degilim": 35,
+    "gercek": 20
+   }
+  }
+ },
+ "karne_kaynak": {
+  "original": {
+   "ffpp": {
+    "gercek": {
+     "sahte": 2,
+     "emin degilim": 18,
+     "gercek": 80
+    },
+    "sahte": {
+     "sahte": 88,
+     "emin degilim": 9,
+     "gercek": 3
+    }
+   },
+   "celebdf": {
+    "gercek": {
+     "sahte": 1,
+     "emin degilim": 11,
+     "gercek": 38
+    },
+    "sahte": {
+     "sahte": 15,
+     "emin degilim": 15,
+     "gercek": 20
+    }
+   }
+  },
+  "whatsapp": {
+   "ffpp": {
+    "gercek": {
+     "sahte": 3,
+     "emin degilim": 20,
+     "gercek": 77
+    },
+    "sahte": {
+     "sahte": 87,
+     "emin degilim": 10,
+     "gercek": 3
+    }
+   },
+   "celebdf": {
+    "gercek": {
+     "sahte": 0,
+     "emin degilim": 12,
+     "gercek": 38
+    },
+    "sahte": {
+     "sahte": 14,
+     "emin degilim": 17,
+     "gercek": 19
+    }
+   }
+  },
+  "telegram": {
+   "ffpp": {
+    "gercek": {
+     "sahte": 5,
+     "emin degilim": 18,
+     "gercek": 77
+    },
+    "sahte": {
+     "sahte": 85,
+     "emin degilim": 13,
+     "gercek": 2
+    }
+   },
+   "celebdf": {
+    "gercek": {
+     "sahte": 0,
+     "emin degilim": 13,
+     "gercek": 37
+    },
+    "sahte": {
+     "sahte": 10,
+     "emin degilim": 22,
+     "gercek": 18
+    }
+   }
+  }
+ },
+ "dagilim": {
+  "xception": {
+   "original": {
+    "gercek": [
+     28,
+     19,
+     10,
+     6,
+     5,
+     6,
+     4,
+     5,
+     6,
+     8,
+     5,
+     6,
+     6,
+     9,
+     2,
+     3,
+     6,
+     10,
+     3,
+     3
+    ],
+    "sahte": [
+     1,
+     1,
+     2,
+     0,
+     4,
+     0,
+     2,
+     2,
+     2,
+     4,
+     1,
+     0,
+     2,
+     4,
+     3,
+     2,
+     3,
+     4,
+     7,
+     106
+    ]
+   },
+   "whatsapp": {
+    "gercek": [
+     28,
+     10,
+     7,
+     10,
+     10,
+     7,
+     4,
+     4,
+     10,
+     6,
+     5,
+     6,
+     4,
+     5,
+     6,
+     9,
+     4,
+     5,
+     5,
+     5
+    ],
+    "sahte": [
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     2,
+     2,
+     3,
+     3,
+     1,
+     4,
+     4,
+     6,
+     105
+    ]
+   },
+   "telegram": {
+    "gercek": [
+     25,
+     9,
+     11,
+     9,
+     4,
+     10,
+     8,
+     5,
+     8,
+     6,
+     4,
+     4,
+     8,
+     8,
+     5,
+     5,
+     7,
+     2,
+     7,
+     5
+    ],
+    "sahte": [
+     0,
+     2,
+     1,
+     3,
+     1,
+     0,
+     3,
+     2,
+     2,
+     6,
+     2,
+     3,
+     2,
+     4,
+     1,
+     0,
+     7,
+     4,
+     10,
+     97
+    ]
+   }
+  },
+  "xception_ft4_aug": {
+   "original": {
+    "gercek": [
+     71,
+     19,
+     3,
+     5,
+     3,
+     2,
+     4,
+     4,
+     8,
+     3,
+     7,
+     2,
+     2,
+     2,
+     1,
+     3,
+     5,
+     0,
+     5,
+     1
+    ],
+    "sahte": [
+     1,
+     2,
+     2,
+     2,
+     0,
+     0,
+     2,
+     4,
+     1,
+     3,
+     3,
+     3,
+     3,
+     5,
+     0,
+     2,
+     0,
+     6,
+     7,
+     104
+    ]
+   },
+   "whatsapp": {
+    "gercek": [
+     70,
+     15,
+     6,
+     6,
+     2,
+     5,
+     4,
+     6,
+     2,
+     3,
+     6,
+     1,
+     1,
+     2,
+     4,
+     6,
+     3,
+     2,
+     2,
+     4
+    ],
+    "sahte": [
+     1,
+     3,
+     1,
+     1,
+     2,
+     1,
+     0,
+     2,
+     4,
+     5,
+     0,
+     2,
+     2,
+     2,
+     5,
+     2,
+     3,
+     0,
+     9,
+     105
+    ]
+   },
+   "telegram": {
+    "gercek": [
+     68,
+     5,
+     9,
+     6,
+     5,
+     1,
+     3,
+     7,
+     8,
+     5,
+     5,
+     5,
+     0,
+     2,
+     4,
+     5,
+     3,
+     2,
+     3,
+     4
+    ],
+    "sahte": [
+     1,
+     2,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     6,
+     2,
+     2,
+     4,
+     4,
+     0,
+     6,
+     4,
+     3,
+     4,
+     101
+    ]
+   }
+  },
+  "effnb4": {
+   "original": {
+    "gercek": [
+     40,
+     19,
+     7,
+     9,
+     6,
+     6,
+     3,
+     6,
+     7,
+     4,
+     3,
+     5,
+     7,
+     7,
+     4,
+     1,
+     3,
+     0,
+     5,
+     8
+    ],
+    "sahte": [
+     1,
+     1,
+     0,
+     3,
+     1,
+     0,
+     4,
+     1,
+     2,
+     5,
+     1,
+     0,
+     4,
+     7,
+     1,
+     5,
+     3,
+     4,
+     5,
+     102
+    ]
+   },
+   "whatsapp": {
+    "gercek": [
+     38,
+     17,
+     11,
+     10,
+     7,
+     5,
+     4,
+     3,
+     4,
+     5,
+     5,
+     5,
+     6,
+     6,
+     3,
+     3,
+     3,
+     2,
+     6,
+     7
+    ],
+    "sahte": [
+     1,
+     0,
+     2,
+     3,
+     0,
+     1,
+     0,
+     3,
+     2,
+     2,
+     4,
+     2,
+     5,
+     5,
+     1,
+     5,
+     5,
+     4,
+     8,
+     97
+    ]
+   },
+   "telegram": {
+    "gercek": [
+     33,
+     13,
+     13,
+     10,
+     7,
+     8,
+     4,
+     5,
+     6,
+     6,
+     2,
+     4,
+     4,
+     6,
+     5,
+     2,
+     3,
+     6,
+     4,
+     9
+    ],
+    "sahte": [
+     1,
+     0,
+     2,
+     2,
+     3,
+     1,
+     3,
+     2,
+     1,
+     3,
+     2,
+     2,
+     1,
+     5,
+     4,
+     3,
+     8,
+     5,
+     9,
+     93
+    ]
+   }
+  }
+ },
+ "auc": {
+  "xception": {
+   "original": 0.915,
+   "whatsapp": 0.906,
+   "telegram": 0.894
+  },
+  "xception_ft4_aug": {
+   "original": 0.947,
+   "whatsapp": 0.94,
+   "telegram": 0.93
+  },
+  "effnb4": {
+   "original": 0.915,
+   "whatsapp": 0.912,
+   "telegram": 0.899
+  }
+ }
+}

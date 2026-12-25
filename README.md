@@ -53,9 +53,44 @@ FF++ test bölümünün 5.599 karesi, WhatsApp/Telegram ayarlarını **taklit ed
 
 Düşüş küçük (0,002–0,006) ama güven aralıkları sıfırı kapsamıyor.
 
-## Bölge haritası ve adli rapor
-Uygulama, "sahte" diyen modellerin yüzün neresine baktığını (sınıf etkinleşme haritası) gösterir ve dosyanın
-SHA-256 özetini, izlerini, skorları ve sınırlılıkları içeren bir PDF rapor üretir.
+## Uygulama
+`UYGULAMA.bat` tek pencerelik bir inceleme programı açar. Her görsel için ekranda bir rapor verir (istenirse PDF):
+
+- karar, üç modelin skoru ve bu skorun 300 test görselinin dağılımındaki yeri,
+- **platform izi:** dosya WhatsApp'tan mı, Telegram'dan mı, ikisinden de mi geçmiş,
+- **karar karnesi:** programın aynı platformdan geçmiş 300 test görselinde bu kararı kaç kez verdiği ve kaçında haklı çıktığı,
+- yakınlaştırılabilir görsel, incelenen yüz, bölge haritası, ELA; SHA-256, EXIF ve yapay zekâ kaydı.
+
+Görseller bilgisayardan çıkmaz: arayüz yalnız `127.0.0.1` üzerinden ve oturuma özel anahtarla çalışır.
+Program PyTorch gerektirmez; modeller ONNX biçiminde OpenCV ile çalışır (PyTorch'a göre en büyük skor farkı 0,0006).
+
+### Platform izi ne kadar doğru?
+Altı iz birlikte aranır: JPEG tablosu, renk örneklemesi, kodlama biçimi, renk profili, boyut sınırı, EXIF.
+
+| Dosyalar | Sonuç |
+|---|---|
+| Platformdan geçmemiş (10 özgün, 200 yeniden sıkıştırılmış) | 210 dosyanın 0'ında yanlış iz |
+| WhatsApp → WhatsApp | 100 / 100 WhatsApp |
+| Telegram → WhatsApp | 100 / 100 Telegram (WhatsApp dosyayı bayt bayt aynı bıraktı) |
+| WhatsApp → Telegram | 87 "ikisi birden", 13 Telegram |
+
+Tek kez paylaşılan 600 görselin hepsi de doğru tanındı, ama iz ölçütleri bu görsellerden çıkarıldığı için bu bağımsız bir
+ölçüm değildir. İzler masaüstü uygulamalarına aittir; WhatsApp'ın JPEG tablosu tek başına ayırt edici değildir (standart kalite 92).
+
+### Uygulamanın kendi başarısı
+Deneyler yüz hizalamada dlib, uygulama OpenCV YuNet kullanır. Bu yüzden uygulama 300 görselde ayrıca ölçüldü:
+
+| AUC | Orijinal | WhatsApp | Telegram |
+|---|---|---|---|
+| Xception (hazır) | 0,915 | 0,906 | 0,894 |
+| EfficientNet-B4 (hazır) | 0,915 | 0,912 | 0,899 |
+| Xception, sıkıştırmalı ek eğitim | 0,947 | 0,940 | 0,930 |
+
+WhatsApp'tan geçmiş görsellerde "iz bulundu" kararı 104 kez verildi, 101'i doğruydu; "iz bulunamadı" 137 kez verildi, 115'i doğruydu.
+Bu oranlar yarısı sahte olan bir set içindir. Kaçan 22 sahtenin 19'u eğitimde görülmeyen yöntemden (Celeb-DF).
+
+## Bölge haritası
+Uygulama, iz bulan modellerin yüzün neresine baktığını (sınıf etkinleşme haritası) gösterir.
 
 Haritanın ne kadar güvenilir olduğu ayrıca ölçüldü:
 - FF++ maskeleri yüzün neredeyse tamamını kapladığı için "harita maskenin içinde mi" ölçüsü ayırt edici değil:
@@ -93,4 +128,6 @@ Depoda veri setleri, görseller ve model ağırlıkları **yoktur** (lisans ve b
    FF++ `splits/test.json` (`ffpp_test.json` adıyla).
 4. FaceForensics++ ve Celeb-DF v2 için sahiplerinden erişim izni alın.
 5. Ek eğitim: `src/download_ffpp_train.py`, `src/prepare_train.py`, `src/train.py 4yontem`.
-6. Arayüz: `UYGULAMA.bat` (ek eğitimli model ve `pilot/whatsapp`, `pilot/telegram` örnekleri gerekir).
+6. Uygulama: `models/` altına OpenCV Zoo'dan `face_detection_yunet_2023mar.onnx` koyun, `python src/export_onnx.py` ile modelleri
+   çevirin, sonra `UYGULAMA.bat`. Yalnız uygulama için `numpy`, `opencv-python-headless`, `pillow` ve Microsoft Edge yeterlidir.
+   `src/evaluate_app.py` karar karnesini, `src/sikistirma.py` platform izi ölçütlerini üretir.

@@ -8,9 +8,9 @@ Cikti:  kendi_fotograflarim/sonuclar.csv (klasorun tamami depoya GIRMEZ)
 import csv
 
 from analyze import analyze, load_models
-from faces import ROOT
-from match_platform import EXTS
-from reliability import MODELS, thresholds
+from models_info import MODELS, ROOT, load_thresholds
+
+EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 FOLDER = ROOT / "kendi_fotograflarim"
 
@@ -20,7 +20,7 @@ def main():
     if not files:
         print("Klasor bos:", FOLDER, "(HEIC desteklenmez; jpg, png ya da webp olmali)")
         return
-    thr, models = thresholds(), load_models()
+    thr, models = load_thresholds(), load_models()
     rows, counts = [], {}
     for path in files:
         group = path.parent.relative_to(FOLDER).as_posix()
