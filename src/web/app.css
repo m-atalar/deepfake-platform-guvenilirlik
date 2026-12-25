@@ -81,3 +81,4 @@ body{display:block;height:auto;background:#fff;font-size:9.3pt;line-height:1.42}
 .baski{display:flex;gap:10px;margin-top:14px}.baski figure{margin:0;min-width:0}.baski img{height:46mm;max-width:100%;display:block}.baski figcaption{font-size:8.5pt;color:var(--ikincil)}
 .blok{padding:14px 0 0;margin-top:14px;border-radius:0;border-top:1px solid var(--cizgi);break-inside:avoid}.blok h2+p{margin-bottom:10px}.cift{display:block}
 .dagilim{gap:14px}details>summary{display:none}.satir{grid-template-columns:52mm minmax(0,1fr)}.yigin{height:25px}th,td{padding-top:5px;padding-bottom:5px}.kunye dt,.kunye dd{padding:4px 0}}
+.marka{cursor:pointer}

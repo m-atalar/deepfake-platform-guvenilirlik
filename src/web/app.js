@@ -187,6 +187,9 @@ function sahne(r, ilk) {
 $("#ekle").onclick = $("#birak").onclick = () => ref && $("#dosya").click();
 $("#dosya").onchange = e => { dosyalar(e.target.files); e.target.value = ""; };
 $("#liste").onclick = e => { const b = e.target.closest("button"); if (b) sec(kayitlar[b.dataset.i]); };
+const anaSayfa = () => { if (!ref) return; secili = null; listele(); goster("bos"); };
+$("#git-ana").onclick = $("#marka").onclick = anaSayfa;
+$("#marka").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); anaSayfa(); } };
 $("#git-bulgular").onclick = () => { secili = null; listele(); goster("bulgular"); };
 let derin = 0;
 addEventListener("dragenter", e => { e.preventDefault(); derin++; $("#surukle").hidden = !ref; });
@@ -209,6 +212,10 @@ addEventListener("drop", e => { e.preventDefault(); derin = 0; $("#surukle").hid
   ref = await al("api/referans");
   $("#uyg-auc").innerHTML = Object.entries(ref.auc).map(([m, a]) => `${MODEL[m]} <b>${sayi(a.original, 3)} / ${sayi(a.whatsapp, 3)} / ${sayi(a.telegram, 3)}</b>`).join("; ") + " (orijinal / WhatsApp / Telegram, AUC).";
   $("#ekle").disabled = false; $("#ekle").textContent = "Görsel seç"; $("#ornekler").hidden = !d.ornek.length;
-  $("#ornekler").onclick = () => kuyruk(d.ornek.map(ad => ({ad, calistir: () => al("api/ornek/" + encodeURIComponent(ad))})));
+  $("#ornekler").onclick = () => {  // zaten acilmis ornek ikinci kez eklenmez
+    const yeni = d.ornek.filter(ad => !kayitlar.some(k => k.ad === ad));
+    if (yeni.length) kuyruk(yeni.map(ad => ({ad, calistir: () => al("api/ornek/" + encodeURIComponent(ad))})));
+    else sec(kayitlar.find(k => k.ad === d.ornek[0]));
+  };
   if (d.ilk.length) kuyruk(d.ilk.map((ad, i) => ({ad, calistir: () => al("api/ilk/" + i)})));
 })();
